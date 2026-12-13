@@ -2,7 +2,14 @@ openapi: 3.1.0
 info:
   title: AffFast API
   version: "2026-11-16"
-  description: "The public API of AffFast. Send your API key in the `Authorization` header: `Bearer sk_...`. Send the `Api-Version` header to choose a dated API version."
+  description: |-
+    The public API of AffFast. Send your API key in the `Authorization` header: `Bearer sk_...`. Send the `Api-Version` header to choose a dated API version.
+
+    Versioning and deprecation: the URL has the major version (`/v1`). Inside one dated version, we make only additive changes. A breaking change gets a new dated version. We keep an old dated version for at least 24 months. The changelog says when we plan to remove a version. See https://docs.afffast.com/docs/versioning.
+
+    Rate limits: each response to a request with a key has the `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers. A `429` response also has `Retry-After`. See https://docs.afffast.com/docs/rate-limits.
+
+    Errors: each error response has the same JSON object, with a `type` and a stable `code`. See https://docs.afffast.com/docs/errors.
 tags:
   - name: API keys
   - name: Audit log
@@ -13,6 +20,7 @@ tags:
   - name: Deals
   - name: Deeplinks
   - name: Destinations
+  - name: Direct boosts
   - name: Direct orders
   - name: Direct programs
   - name: Events
@@ -127,11 +135,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -540,11 +548,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -755,11 +763,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -1358,11 +1366,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -1843,11 +1851,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -4268,11 +4276,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -4430,11 +4438,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -5347,11 +5355,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -5699,11 +5707,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -5944,7 +5952,7 @@ paths:
         - name: sort
           in: query
           required: false
-          description: The order of the list. `-sold_at` (the default) shows the newest sale first. `sold_at` shows the oldest sale first. `-created` and `created` use the order in which the API made the conversions. A conversion that a backfill adds late comes late in this order. The cursors `starting_after` and `ending_before` stay conversion IDs for each order. Conversions with the same sale time keep a stable order.
+          description: The order of the list. `-sold_at` (the default) shows the newest sale first. `sold_at` shows the oldest sale first. `-created` and `created` use the order in which the API made the conversions. A conversion that a backfill adds late comes late in this order. `status`, `commission`, `order_amount` and `order_id` sort by that field. `commission` and `order_amount` sort by the stored amount in the source currency, not by the amount in the workspace currency. A conversion with no `order_id` sorts as an empty text. The cursors `starting_after` and `ending_before` stay conversion IDs for each order. Conversions with the same sort value keep a stable order.
           schema:
             type: string
             enum:
@@ -5952,6 +5960,14 @@ paths:
               - sold_at
               - -created
               - created
+              - -status
+              - status
+              - -commission
+              - commission
+              - -order_amount
+              - order_amount
+              - -order_id
+              - order_id
         - name: q
           in: query
           required: false
@@ -6435,11 +6451,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -6592,11 +6608,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -7171,11 +7187,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -7759,11 +7775,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -7933,11 +7949,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -9027,11 +9043,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -10123,11 +10139,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -10446,16 +10462,16 @@ paths:
     get:
       operationId: listDirectBalanceTransactions
       summary: List the lines of the direct balance
-      description: Returns the lines of the ledger of the balance, newest first. Filter by `type` or `order`. Repeat `type` to ask for more than one value. It needs the scope `direct_programs:read`.
+      description: Returns the lines of the ledger of the balance, newest first. Filter by `type` or `order`. Repeat `type` to ask for more than one value. Use `expand[]=order` to get the order of each line. It needs the scope `direct_programs:read`.
       parameters:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -10473,6 +10489,17 @@ paths:
             type: string
             minLength: 1
             maxLength: 100
+        - name: expand[]
+          in: query
+          required: false
+          description: Fields to expand. Use dot paths, for example `program` or `data.click`. The maximum depth is 3. Each expanded field needs the read scope of its resource, for example `clicks:read` for `click`. Without it the API returns 403 `scope_insufficient`.
+          schema:
+            anyOf:
+              - type: string
+              - type: array
+                items:
+                  type: string
+            x-go-type: "[]string"
         - name: type
           in: query
           required: false
@@ -10606,6 +10633,886 @@ paths:
             func main() {
             	req, _ := http.NewRequest("GET", "https://api.afffast.com/v1/direct_balance_transactions", nil)
             	req.Header.Set("Authorization", "Bearer "+os.Getenv("AFFFAST_API_KEY"))
+            	res, err := http.DefaultClient.Do(req)
+            	if err != nil {
+            		panic(err)
+            	}
+            	defer res.Body.Close()
+            	data, _ := io.ReadAll(res.Body)
+            	fmt.Println(string(data))
+            }
+  /v1/direct_boosts:
+    post:
+      operationId: createDirectBoost
+      summary: Create a direct boost
+      description: Makes a boost of a direct program of your workspace. A boost with a `starts_at` in the future has the status `scheduled`. Else it is `active` at once. A membership of another program or of another workspace gives 404. The program row of each publisher of the target shows the boost after the next membership sync. It needs the scope `direct_programs:write`.
+      parameters:
+        - name: idempotency-key
+          in: header
+          required: false
+          description: A unique key (256 characters at most). The API keeps the first response for 24 hours. A repeat request with the same key returns it. The API does not keep a 5xx response, so a repeat request runs again.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+      responses:
+        "201":
+          description: The new boost.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectBoost"
+        "400":
+          description: The request cannot be read.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402":
+          description: The organization of the workspace has no plan. Choose a plan to write again. Reads still work.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: The API key cannot do this.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The object does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The request conflicts with an earlier request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: A parameter is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Too many requests. Read the `retry-after` header.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: An error occurred on our side.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: The API stopped the request at a time limit (`request_timeout`). Send a narrower request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - Direct boosts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDirectBoost"
+      security:
+        - bearerAuth: []
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: |-
+            curl -X POST "https://api.afffast.com/v1/direct_boosts" \
+              -H "Authorization: Bearer $AFFFAST_API_KEY" \
+              -H "Content-Type: application/json" \
+              -H "Idempotency-Key: $(uuidgen)" \
+              -d '{
+                "direct_program": "dpr_q3W7sRzL1nH8aBcD4eXk5H",
+                "target": {
+                  "kind": "memberships",
+                  "memberships": [
+                    "dme_q3W7sRzL1nH8aBcD4eXk5H"
+                  ]
+                },
+                "extra": {
+                  "kind": "percent_points",
+                  "percent_points": "example"
+                }
+              }'
+        - lang: Node.js
+          label: Node.js (fetch)
+          source: |-
+            const res = await fetch("https://api.afffast.com/v1/direct_boosts", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${process.env.AFFFAST_API_KEY}`,
+                "Content-Type": "application/json",
+                "Idempotency-Key": crypto.randomUUID(),
+              },
+              body: JSON.stringify({
+                "direct_program": "dpr_q3W7sRzL1nH8aBcD4eXk5H",
+                "target": {
+                  "kind": "memberships",
+                  "memberships": [
+                    "dme_q3W7sRzL1nH8aBcD4eXk5H"
+                  ]
+                },
+                "extra": {
+                  "kind": "percent_points",
+                  "percent_points": "example"
+                }
+              }),
+            });
+            const data = await res.json();
+        - lang: Python
+          label: Python (requests)
+          source: |-
+            import os, requests, uuid
+
+            r = requests.post(
+                "https://api.afffast.com/v1/direct_boosts",
+                headers={
+                    "Authorization": f"Bearer {os.environ['AFFFAST_API_KEY']}",
+                    "Idempotency-Key": str(uuid.uuid4()),
+                },
+                json={
+                    "direct_program": "dpr_q3W7sRzL1nH8aBcD4eXk5H",
+                    "target": {
+                        "kind": "memberships",
+                        "memberships": [
+                            "dme_q3W7sRzL1nH8aBcD4eXk5H",
+                        ],
+                    },
+                    "extra": {
+                        "kind": "percent_points",
+                        "percent_points": "example",
+                    },
+                },
+            )
+            data = r.json()
+        - lang: PHP
+          label: PHP (cURL)
+          source: |-
+            $ch = curl_init("https://api.afffast.com/v1/direct_boosts");
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+              "Authorization: Bearer " . getenv("AFFFAST_API_KEY"),
+              "Content-Type: application/json",
+              "Idempotency-Key: " . bin2hex(random_bytes(16)),
+            ]);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode([
+              'direct_program' => 'dpr_q3W7sRzL1nH8aBcD4eXk5H',
+              'target' => [
+                'kind' => 'memberships',
+                'memberships' => [
+                  'dme_q3W7sRzL1nH8aBcD4eXk5H',
+                ],
+              ],
+              'extra' => [
+                'kind' => 'percent_points',
+                'percent_points' => 'example',
+              ],
+            ]));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            $data = json_decode(curl_exec($ch), true);
+        - lang: Go
+          label: Go (net/http)
+          source: |-
+            package main
+
+            import (
+            	"crypto/rand"
+            	"encoding/hex"
+            	"fmt"
+            	"io"
+            	"net/http"
+            	"os"
+            	"strings"
+            )
+
+            func main() {
+            	key := make([]byte, 16)
+            	rand.Read(key)
+            	payloadText := `{
+              "direct_program": "dpr_q3W7sRzL1nH8aBcD4eXk5H",
+              "target": {
+                "kind": "memberships",
+                "memberships": [
+                  "dme_q3W7sRzL1nH8aBcD4eXk5H"
+                ]
+              },
+              "extra": {
+                "kind": "percent_points",
+                "percent_points": "example"
+              }
+            }`
+            	req, _ := http.NewRequest("POST", "https://api.afffast.com/v1/direct_boosts", strings.NewReader(payloadText))
+            	req.Header.Set("Authorization", "Bearer "+os.Getenv("AFFFAST_API_KEY"))
+            	req.Header.Set("Idempotency-Key", hex.EncodeToString(key))
+            	req.Header.Set("Content-Type", "application/json")
+            	res, err := http.DefaultClient.Do(req)
+            	if err != nil {
+            		panic(err)
+            	}
+            	defer res.Body.Close()
+            	data, _ := io.ReadAll(res.Body)
+            	fmt.Println(string(data))
+            }
+    get:
+      operationId: listDirectBoosts
+      summary: List direct boosts
+      description: "Returns the boosts of the direct programs of your workspace, newest first. Filter by `direct_program`, `membership` or `status`. The filter `membership` returns the boosts that apply to the membership: the boosts with the membership in the target, and the boosts of all members of its program. It needs the scope `direct_programs:read`."
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: The page size. Use 1 to 250. The default is 20.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 250
+            default: 20
+        - name: starting_after
+          in: query
+          required: false
+          description: A cursor. Return the objects after the object with this ID.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: ending_before
+          in: query
+          required: false
+          description: A cursor. Return the objects before the object with this ID.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 100
+        - name: direct_program
+          in: query
+          required: false
+          description: Return the boosts of this direct program.
+          schema:
+            $ref: "#/components/schemas/DirectProgramId"
+        - name: membership
+          in: query
+          required: false
+          description: Return the boosts that apply to this membership.
+          schema:
+            $ref: "#/components/schemas/DirectMembershipId"
+        - name: status
+          in: query
+          required: false
+          description: Return the boosts with this status. Repeat the parameter to ask for more than one value.
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/DirectBoostStatus"
+            x-go-type: "[]string"
+      responses:
+        "200":
+          description: A list of boosts.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectBoostList"
+        "400":
+          description: The request cannot be read.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402":
+          description: The organization of the workspace has no plan. Choose a plan to write again. Reads still work.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: The API key cannot do this.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The object does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: A parameter is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Too many requests. Read the `retry-after` header.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: An error occurred on our side.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: The API stopped the request at a time limit (`request_timeout`). Send a narrower request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - Direct boosts
+      security:
+        - bearerAuth: []
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: |-
+            curl "https://api.afffast.com/v1/direct_boosts" \
+              -H "Authorization: Bearer $AFFFAST_API_KEY"
+        - lang: Node.js
+          label: Node.js (fetch)
+          source: |-
+            const res = await fetch("https://api.afffast.com/v1/direct_boosts", {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${process.env.AFFFAST_API_KEY}`,
+              },
+            });
+            const data = await res.json();
+        - lang: Python
+          label: Python (requests)
+          source: |-
+            import os, requests
+
+            r = requests.get(
+                "https://api.afffast.com/v1/direct_boosts",
+                headers={
+                    "Authorization": f"Bearer {os.environ['AFFFAST_API_KEY']}",
+                },
+            )
+            data = r.json()
+        - lang: PHP
+          label: PHP (cURL)
+          source: |-
+            $ch = curl_init("https://api.afffast.com/v1/direct_boosts");
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "GET");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+              "Authorization: Bearer " . getenv("AFFFAST_API_KEY"),
+            ]);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            $data = json_decode(curl_exec($ch), true);
+        - lang: Go
+          label: Go (net/http)
+          source: |-
+            package main
+
+            import (
+            	"fmt"
+            	"io"
+            	"net/http"
+            	"os"
+            )
+
+            func main() {
+            	req, _ := http.NewRequest("GET", "https://api.afffast.com/v1/direct_boosts", nil)
+            	req.Header.Set("Authorization", "Bearer "+os.Getenv("AFFFAST_API_KEY"))
+            	res, err := http.DefaultClient.Do(req)
+            	if err != nil {
+            		panic(err)
+            	}
+            	defer res.Body.Close()
+            	data, _ := io.ReadAll(res.Body)
+            	fmt.Println(string(data))
+            }
+  /v1/direct_boosts/{id}:
+    get:
+      operationId: retrieveDirectBoost
+      summary: Retrieve a direct boost
+      description: Returns one boost. A boost of another workspace gives 404. It needs the scope `direct_programs:read`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/DirectBoostId"
+      responses:
+        "200":
+          description: The boost.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectBoost"
+        "400":
+          description: The request cannot be read.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402":
+          description: The organization of the workspace has no plan. Choose a plan to write again. Reads still work.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: The API key cannot do this.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The object does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: A parameter is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Too many requests. Read the `retry-after` header.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: An error occurred on our side.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: The API stopped the request at a time limit (`request_timeout`). Send a narrower request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - Direct boosts
+      security:
+        - bearerAuth: []
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: |-
+            curl "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H" \
+              -H "Authorization: Bearer $AFFFAST_API_KEY"
+        - lang: Node.js
+          label: Node.js (fetch)
+          source: |-
+            const res = await fetch("https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H", {
+              method: "GET",
+              headers: {
+                Authorization: `Bearer ${process.env.AFFFAST_API_KEY}`,
+              },
+            });
+            const data = await res.json();
+        - lang: Python
+          label: Python (requests)
+          source: |-
+            import os, requests
+
+            r = requests.get(
+                "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H",
+                headers={
+                    "Authorization": f"Bearer {os.environ['AFFFAST_API_KEY']}",
+                },
+            )
+            data = r.json()
+        - lang: PHP
+          label: PHP (cURL)
+          source: |-
+            $ch = curl_init("https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H");
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "GET");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+              "Authorization: Bearer " . getenv("AFFFAST_API_KEY"),
+            ]);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            $data = json_decode(curl_exec($ch), true);
+        - lang: Go
+          label: Go (net/http)
+          source: |-
+            package main
+
+            import (
+            	"fmt"
+            	"io"
+            	"net/http"
+            	"os"
+            )
+
+            func main() {
+            	req, _ := http.NewRequest("GET", "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H", nil)
+            	req.Header.Set("Authorization", "Bearer "+os.Getenv("AFFFAST_API_KEY"))
+            	res, err := http.DefaultClient.Do(req)
+            	if err != nil {
+            		panic(err)
+            	}
+            	defer res.Body.Close()
+            	data, _ := io.ReadAll(res.Body)
+            	fmt.Println(string(data))
+            }
+    post:
+      operationId: updateDirectBoost
+      summary: Update a direct boost
+      description: "Changes a boost. Send only the fields that change. The end can only move later, and the budget can only go up: the publishers count on the terms that they saw. A boost with the status `ending` or `ended` gives 422 for a change of `ends_at` or `budget`. It needs the scope `direct_programs:write`."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/DirectBoostId"
+        - name: idempotency-key
+          in: header
+          required: false
+          description: A unique key (256 characters at most). The API keeps the first response for 24 hours. A repeat request with the same key returns it. The API does not keep a 5xx response, so a repeat request runs again.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+      responses:
+        "200":
+          description: The boost.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectBoost"
+        "400":
+          description: The request cannot be read.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402":
+          description: The organization of the workspace has no plan. Choose a plan to write again. Reads still work.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: The API key cannot do this.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The object does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The request conflicts with an earlier request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: A parameter is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Too many requests. Read the `retry-after` header.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: An error occurred on our side.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: The API stopped the request at a time limit (`request_timeout`). Send a narrower request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - Direct boosts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDirectBoost"
+      security:
+        - bearerAuth: []
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: |-
+            curl -X POST "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H" \
+              -H "Authorization: Bearer $AFFFAST_API_KEY" \
+              -H "Content-Type: application/json" \
+              -H "Idempotency-Key: $(uuidgen)" \
+              -d '{}'
+        - lang: Node.js
+          label: Node.js (fetch)
+          source: |-
+            const res = await fetch("https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${process.env.AFFFAST_API_KEY}`,
+                "Content-Type": "application/json",
+                "Idempotency-Key": crypto.randomUUID(),
+              },
+              body: JSON.stringify({}),
+            });
+            const data = await res.json();
+        - lang: Python
+          label: Python (requests)
+          source: |-
+            import os, requests, uuid
+
+            r = requests.post(
+                "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H",
+                headers={
+                    "Authorization": f"Bearer {os.environ['AFFFAST_API_KEY']}",
+                    "Idempotency-Key": str(uuid.uuid4()),
+                },
+                json={},
+            )
+            data = r.json()
+        - lang: PHP
+          label: PHP (cURL)
+          source: |-
+            $ch = curl_init("https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H");
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+              "Authorization: Bearer " . getenv("AFFFAST_API_KEY"),
+              "Content-Type: application/json",
+              "Idempotency-Key: " . bin2hex(random_bytes(16)),
+            ]);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(new stdClass()));
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            $data = json_decode(curl_exec($ch), true);
+        - lang: Go
+          label: Go (net/http)
+          source: |-
+            package main
+
+            import (
+            	"crypto/rand"
+            	"encoding/hex"
+            	"fmt"
+            	"io"
+            	"net/http"
+            	"os"
+            	"strings"
+            )
+
+            func main() {
+            	key := make([]byte, 16)
+            	rand.Read(key)
+            	payloadText := `{}`
+            	req, _ := http.NewRequest("POST", "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H", strings.NewReader(payloadText))
+            	req.Header.Set("Authorization", "Bearer "+os.Getenv("AFFFAST_API_KEY"))
+            	req.Header.Set("Idempotency-Key", hex.EncodeToString(key))
+            	req.Header.Set("Content-Type", "application/json")
+            	res, err := http.DefaultClient.Do(req)
+            	if err != nil {
+            		panic(err)
+            	}
+            	defer res.Body.Close()
+            	data, _ := io.ReadAll(res.Body)
+            	fmt.Println(string(data))
+            }
+  /v1/direct_boosts/{id}/end:
+    post:
+      operationId: endDirectBoost
+      summary: End a direct boost
+      description: "Ends a boost before its end. The end is a cut of the terms, so it has the 7-day notice: the status changes to `ending`, and `ends_at` changes to 7 days from now. An `ends_at` that is earlier stays. The publishers of the target get a notice. A `scheduled` boost ends at once, because no click got it. A boost that is `ending` or `ended` gives the same answer again. It needs the scope `direct_programs:write`."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/DirectBoostId"
+        - name: idempotency-key
+          in: header
+          required: false
+          description: A unique key (256 characters at most). The API keeps the first response for 24 hours. A repeat request with the same key returns it. The API does not keep a 5xx response, so a repeat request runs again.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+      responses:
+        "200":
+          description: The boost.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DirectBoost"
+        "400":
+          description: The request cannot be read.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: The API key is missing or not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402":
+          description: The organization of the workspace has no plan. Choose a plan to write again. Reads still work.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: The API key cannot do this.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: The object does not exist.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The request conflicts with an earlier request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: A parameter is not valid.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: Too many requests. Read the `retry-after` header.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: An error occurred on our side.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "504":
+          description: The API stopped the request at a time limit (`request_timeout`). Send a narrower request.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - Direct boosts
+      security:
+        - bearerAuth: []
+      x-codeSamples:
+        - lang: Shell
+          label: cURL
+          source: |-
+            curl -X POST "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H/end" \
+              -H "Authorization: Bearer $AFFFAST_API_KEY" \
+              -H "Idempotency-Key: $(uuidgen)"
+        - lang: Node.js
+          label: Node.js (fetch)
+          source: |-
+            const res = await fetch("https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H/end", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${process.env.AFFFAST_API_KEY}`,
+                "Idempotency-Key": crypto.randomUUID(),
+              },
+            });
+            const data = await res.json();
+        - lang: Python
+          label: Python (requests)
+          source: |-
+            import os, requests, uuid
+
+            r = requests.post(
+                "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H/end",
+                headers={
+                    "Authorization": f"Bearer {os.environ['AFFFAST_API_KEY']}",
+                    "Idempotency-Key": str(uuid.uuid4()),
+                },
+            )
+            data = r.json()
+        - lang: PHP
+          label: PHP (cURL)
+          source: |-
+            $ch = curl_init("https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H/end");
+            curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
+            curl_setopt($ch, CURLOPT_HTTPHEADER, [
+              "Authorization: Bearer " . getenv("AFFFAST_API_KEY"),
+              "Idempotency-Key: " . bin2hex(random_bytes(16)),
+            ]);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            $data = json_decode(curl_exec($ch), true);
+        - lang: Go
+          label: Go (net/http)
+          source: |-
+            package main
+
+            import (
+            	"crypto/rand"
+            	"encoding/hex"
+            	"fmt"
+            	"io"
+            	"net/http"
+            	"os"
+            )
+
+            func main() {
+            	key := make([]byte, 16)
+            	rand.Read(key)
+            	req, _ := http.NewRequest("POST", "https://api.afffast.com/v1/direct_boosts/dbo_q3W7sRzL1nH8aBcD4eXk5H/end", nil)
+            	req.Header.Set("Authorization", "Bearer "+os.Getenv("AFFFAST_API_KEY"))
+            	req.Header.Set("Idempotency-Key", hex.EncodeToString(key))
             	res, err := http.DefaultClient.Do(req)
             	if err != nil {
             		panic(err)
@@ -11245,11 +12152,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -12722,16 +13629,16 @@ paths:
     get:
       operationId: listDirectOrders
       summary: List direct orders
-      description: Returns the orders of the direct programs of the workspace, newest first. Filter by `direct_program`, `membership`, `status` and `source`. Use `occurred_at[gte]` and `occurred_at[lte]` to filter by the time of the order. A date without a time (`2026-11-16`) means 00:00:00 UTC. Use `source=browser&status=pending` to get the browser orders that wait for your approval. It needs the scope `direct_programs:read`.
+      description: Returns the orders of the direct programs of the workspace, newest first. Filter by `direct_program`, `membership`, `boost`, `status` and `source`. Use `occurred_at[gte]` and `occurred_at[lte]` to filter by the time of the order. A date without a time (`2026-11-16`) means 00:00:00 UTC. Use `source=browser&status=pending` to get the browser orders that wait for your approval. It needs the scope `direct_programs:read`.
       parameters:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -12761,6 +13668,12 @@ paths:
           description: Return the orders of this membership.
           schema:
             $ref: "#/components/schemas/DirectMembershipId"
+        - name: boost
+          in: query
+          required: false
+          description: Return the orders that got this boost.
+          schema:
+            $ref: "#/components/schemas/DirectBoostId"
         - name: status
           in: query
           required: false
@@ -13611,11 +14524,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -14665,11 +15578,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -15025,11 +15938,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -16294,11 +17207,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -16780,11 +17693,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -17158,11 +18071,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -18169,11 +19082,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -18326,11 +19239,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -18842,11 +19755,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -19677,11 +20590,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -20805,11 +21718,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -22174,11 +23087,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -22348,11 +23261,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -23787,11 +24700,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -24211,11 +25124,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -24867,11 +25780,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -25163,11 +26076,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -25830,11 +26743,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -27080,11 +27993,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -27525,11 +28438,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -27847,11 +28760,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -28842,11 +29755,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -29016,11 +29929,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -30283,11 +31196,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -31106,11 +32019,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -31392,11 +32305,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -31963,11 +32876,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -32120,11 +33033,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -32447,11 +33360,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -33794,11 +34707,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -34187,11 +35100,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -34874,16 +35787,16 @@ paths:
     get:
       operationId: listPrograms
       summary: List programs
-      description: Returns the programs of the workspace, newest first. A program is a merchant on one connection. Filter by `connection`, `network`, `status`, `merchant` or `deeplink_support`. Use `q` to search the ID, the name, the external ID, the status, the cookie days, and the names of the connection, the network, the merchant and the tags. Use `sort` to change the order. Use `expand[]=merchant` or `expand[]=connection` to get the objects. Use `expand[]=data.commission_history` and `expand[]=data.events` to add the history of each program (50 rows at most for each program, newest first). It needs the scope `programs:read`.
+      description: Returns the programs of the workspace, newest first. A program is a merchant on one connection. Filter by `connection`, `network`, `status`, `merchant`, `deeplink_support` or `boosted`. Use `q` to search the ID, the name, the external ID, the status, the cookie days, and the names of the connection, the network, the merchant and the tags. Use `sort` to change the order. Use `expand[]=merchant` or `expand[]=connection` to get the objects. Use `expand[]=data.commission_history` and `expand[]=data.events` to add the history of each program (50 rows at most for each program, newest first). It needs the scope `programs:read`.
       parameters:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -34961,6 +35874,15 @@ paths:
           in: query
           required: false
           description: "`true` returns only programs that have a deeplink template (`deeplink_support` is `true`). `false` returns only programs that have none."
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: boosted
+          in: query
+          required: false
+          description: "`true` returns only programs with at least one active or scheduled boost (`boosts` is not empty). `false` returns only programs with none."
           schema:
             type: string
             enum:
@@ -35440,11 +36362,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -35916,11 +36838,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -36736,11 +37658,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -37728,7 +38650,7 @@ paths:
     get:
       operationId: getStats
       summary: Get conversion stats
-      description: "Returns the number of conversions, the order amount and the commission, with the split by status (`pending`, `approved`, `rejected`, `paid` and `unknown`). Use `group_by` to get rows. Use 2 values at most, for example `group_by=day,network`. `date[gte]` and `date[lte]` are required. The range is 2 years at most. `date_field` chooses the time field. Use `connection`, `network`, `program`, `merchant`, `site`, `tag`, `status`, `country`, `device` and `agent` to filter. Days, weeks and months use `timezone`. The default is the time zone of the workspace. The amounts are in `currency`. The default is the currency of the workspace. The API converts the amount of each conversion with the ECB rate of its sale day (the last earlier day when the ECB has no rate on that day), also for the currency of the workspace, and adds the converted amounts. It rounds one time, for each row and for the totals. So a sum can differ by a few cent from the sum of the rounded amounts that `GET /v1/conversions` shows for each conversion. `group_by=page`, `group_by=link` and `group_by=subid` show the revenue of each page, each link code and each SubID. A conversion gets its page and its SubIDs from its click (the key is the `click_id`). A conversion that has no click is in the group `unattributed`, so the totals stay equal to the totals of `group_by=network`. A conversion whose click has no page, or no SubID in the chosen slot, is in the group with the key `null`. The page is the referring page that the redirector saved for the click. The redirector normalizes it when it saves the click: it removes the fragment, the slash at the end of the path and all query parameters except `utm_*` (the names in lower case, sorted). So clicks from the same article have one page value, also when the referrer has other query parameters. `group_by=utm_source`, `group_by=utm_medium` and `group_by=utm_campaign` show the revenue of each UTM value. A conversion gets its UTM values from its click, in the same way. The filters `utm_source`, `utm_medium` and `utm_campaign` return only conversions whose click has this value. These groups also return `clicks`: the number of human clicks of the group (bots are not counted). It uses the time of the click and the range of `date[gte]` and `date[lte]`, and the filters `connection`, `network`, `program`, `merchant`, `tag`, `country` and `device`. A click without a page, without a SubID in the chosen slot, or without the UTM parameter, is not counted. We keep the raw clicks for the retention of your plan for raw clicks (13 months on Starter, 3 years on Pro, 5 years on Business, or less if the owner chose a shorter retention time). The clicks of `group_by=page` with the groups `day`, `week`, `month`, `program` and `merchant`, and without the filters `connection`, `network`, `country` and `device`, come from a daily rollup that we keep longer. All other clicks count only the clicks that the retention of your plan keeps. `include_network_clicks=true` adds `network_clicks`: the click counts that the networks report. They come from the sync, in buckets of a day or an hour (UTC). A day bucket counts for the UTC day, also when `timezone` is another zone. A bucket is in the range when its start is in the range. `date_field` does not change this. A network that sends no click counts has 0. `clicks` is not in the response when the request has `group_by=status` or `group_by=site`, or the filter `site`, because clicks have no network account. Clicks have no status, so the filter `status` does not change the clicks: a group has the same clicks with and without it, and only the conversions follow the filter. `group_by=connection` shows each connection (the key is the connection ID, `conn_...`; `names` has its label). A network can have more than one connection, so `group_by=connection` can have more rows than `group_by=network`. `group_by=network` and the filter `network` stay as they are. `include_network_clicks=true` works with `group_by=connection`. This is not a paginated list. The response is one `stats` object with a `rows` array, and a request has a limit of rows. Narrow the date range or the grouping when a request has too many rows. The stats come from a copy of the conversions in ClickHouse. A change shows within 1 second normally. After a failure of the copy, it shows after the next hourly repair run (see the docs). Send `Accept: text/csv` to get the rows as a CSV file (RFC 4180, UTF-8, CRLF). Use `bom=true` to start the file with a UTF-8 byte order mark. The file has one line for each row. The first columns are the `group_by` names. Then come `currency`, `conversions`, `order_amount` and `commission`, and 3 columns for each status: `pending_conversions`, `pending_order_amount` and `pending_commission`, and the same for `approved`, `rejected`, `paid` and `unknown`. Without `group_by`, the file has one line with the totals. Errors are always JSON. `compare=previous_period` (or `compare_from` and `compare_to`) adds `comparison` with the totals, the rows and the change in percent of the other period. The API runs the same request for both periods, so all filters and the grouping apply to both. A CSV file has only the current period. `group_by=referrer_domain`, `browser`, `os` and `agent` work like `page`: a conversion gets the value from its click, a conversion without a click is in the group `unattributed`, and a click without the value gives the key `null`. They return `clicks`: all human clicks of the group, also the clicks that have no value (key `null`), so the total of `clicks` is the same as `totals.clicks` of `GET /v1/stats/clicks` for the same range and filters. `referrer_domain` is the host of the referrer of the click, in lower case and without `www.`. `group_by=hour` and `group_by=weekday` split the conversions by the hour (`0` to `23`) or the day of the week (`1` is Monday, `7` is Sunday) of the time field `date_field` (the sale time by default), in `timezone`. They do not use the time of the click. When a request with a click group also has `hour` or `weekday`, the `clicks` use the hour or the weekday of the time of the click. A row or a total with `clicks` also has `cr`, `epc`, `cr_interval`, `epc_interval` and `low_sample` (see `cr_interval`). The clicks of the new groups come from the raw clicks, and we keep them for the retention of your plan. It needs the scope `stats:read`."
+      description: "Returns the number of conversions, the order amount and the commission, with the split by status (`pending`, `approved`, `rejected`, `paid` and `unknown`). Use `group_by` to get rows. Use 2 values at most, for example `group_by=day,network`. `date[gte]` and `date[lte]` are required. The range is 2 years at most. `date_field` chooses the time field. Use `connection`, `network`, `program`, `merchant`, `site`, `tag`, `status`, `country`, `device` and `agent` to filter. Days, weeks and months use `timezone`. The default is the time zone of the workspace. The amounts are in `currency`. The default is the currency of the workspace. The API converts the amount of each conversion with the ECB rate of its sale day (the last earlier day when the ECB has no rate on that day), also for the currency of the workspace, and adds the converted amounts. It rounds one time, for each row and for the totals. So a sum can differ by a few cent from the sum of the rounded amounts that `GET /v1/conversions` shows for each conversion. `group_by=page`, `group_by=link` and `group_by=subid` show the revenue of each page, each link code and each SubID. A conversion gets its page and its SubIDs from its click (the key is the `click_id`). A conversion that has no click is in the group `unattributed`, so the totals stay equal to the totals of `group_by=network`. A conversion whose click has no page, or no SubID in the chosen slot, is in the group with the key `null`. The page is the referring page that the redirector saved for the click. The redirector normalizes it when it saves the click: it removes the fragment, the slash at the end of the path and all query parameters except `utm_*` (the names in lower case, sorted). So clicks from the same article have one page value, also when the referrer has other query parameters. `group_by=utm_source`, `group_by=utm_medium` and `group_by=utm_campaign` show the revenue of each UTM value. A conversion gets its UTM values from its click, in the same way. The filters `utm_source`, `utm_medium` and `utm_campaign` return only conversions whose click has this value. These groups also return `clicks`: the number of human clicks of the group (bots are not counted). It uses the time of the click and the range of `date[gte]` and `date[lte]`, and the filters `connection`, `network`, `program`, `merchant`, `tag`, `country` and `device`. A click without a page, without a SubID in the chosen slot, or without the UTM parameter, is not counted. We keep the raw clicks for the retention of your plan for raw clicks (13 months on Starter, 3 years on Pro, 5 years on Business, or less if the owner chose a shorter retention time). The clicks of `group_by=page` with the groups `day`, `week`, `month`, `program` and `merchant`, and without the filters `connection`, `network`, `country` and `device`, come from a daily rollup that we keep longer. All other clicks count only the clicks that the retention of your plan keeps. `include_network_clicks=true` adds `network_clicks`: the click counts that the networks report. They come from the sync, in buckets of a day or an hour (UTC). A day bucket counts for the UTC day, also when `timezone` is another zone. A bucket is in the range when its start is in the range. `date_field` does not change this. A network that sends no click counts has 0. `clicks` is not in the response when the request has `group_by=status` or `group_by=site`, or the filter `site`, because clicks have no network account. Clicks have no status, so the filter `status` does not change the clicks: a group has the same clicks with and without it, and only the conversions follow the filter. `group_by=connection` shows each connection (the key is the connection ID, `conn_...`; `names` has its label). A network can have more than one connection, so `group_by=connection` can have more rows than `group_by=network`. `group_by=network` and the filter `network` stay as they are. `include_network_clicks=true` works with `group_by=connection`. This is not a paginated list. The response is one `stats` object with a `rows` array, and a request has a limit of rows. Narrow the date range or the grouping when a request has too many rows. The stats come from a copy of the conversions in ClickHouse. A change shows within 1 second normally. After a failure of the copy, it shows after the next hourly repair run (see the docs). Send `Accept: text/csv` to get the rows as a CSV file (RFC 4180, UTF-8, CRLF). Use `bom=true` to start the file with a UTF-8 byte order mark. The file has one line for each row. The first columns are the `group_by` names. Then come `currency`, `conversions`, `order_amount` and `commission`, and 3 columns for each status: `pending_conversions`, `pending_order_amount` and `pending_commission`, and the same for `approved`, `rejected`, `paid` and `unknown`. Each row and `totals` have `counted`: the same `conversions`, `order_amount` and `commission` as a request with `status=pending,approved,paid,unknown` gives, without rejected conversions, so one request has the split by status and the revenue that counts. Without `group_by`, the file has one line with the totals. Errors are always JSON. `compare=previous_period` (or `compare_from` and `compare_to`) adds `comparison` with the totals, the rows and the change in percent of the other period. The API runs the same request for both periods, so all filters and the grouping apply to both. A CSV file has only the current period. `group_by=referrer_domain`, `browser`, `os` and `agent` work like `page`: a conversion gets the value from its click, a conversion without a click is in the group `unattributed`, and a click without the value gives the key `null`. They return `clicks`: all human clicks of the group, also the clicks that have no value (key `null`), so the total of `clicks` is the same as `totals.clicks` of `GET /v1/stats/clicks` for the same range and filters. `referrer_domain` is the host of the referrer of the click, in lower case and without `www.`. `group_by=hour` and `group_by=weekday` split the conversions by the hour (`0` to `23`) or the day of the week (`1` is Monday, `7` is Sunday) of the time field `date_field` (the sale time by default), in `timezone`. They do not use the time of the click. When a request with a click group also has `hour` or `weekday`, the `clicks` use the hour or the weekday of the time of the click. A row or a total with `clicks` also has `cr`, `epc`, `cr_interval`, `epc_interval` and `low_sample` (see `cr_interval`). The clicks of the new groups come from the raw clicks, and we keep them for the retention of your plan. It needs the scope `stats:read`."
       parameters:
         - name: group_by
           in: query
@@ -38199,11 +39121,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The number of anomalies, from 1 to 100. The default is 30.
+          description: The number of anomalies, from 1 to 250. The default is 30.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
         - name: kind
           in: query
           required: false
@@ -41583,11 +42505,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -42907,11 +43829,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -43228,11 +44150,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -44105,11 +45027,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -45618,11 +46540,11 @@ paths:
         - name: limit
           in: query
           required: false
-          description: The page size. Use 1 to 100. The default is 20.
+          description: The page size. Use 1 to 250. The default is 20.
           schema:
             type: integer
             minimum: 1
-            maximum: 100
+            maximum: 250
             default: 20
         - name: starting_after
           in: query
@@ -47219,6 +48141,7 @@ components:
         - direct_membership
         - direct_order
         - direct_refund_request
+        - direct_boost
         - workspace
         - api_key
         - member
@@ -49071,6 +49994,7 @@ components:
         status:
           $ref: "#/components/schemas/ConversionStatus"
         status_reason:
+          description: "The reason of the current status, or `null`. The value belongs to the current status: it is not only a reason of a rejection, and it can change while the status stays the same. A network sends its own reasons. An AffFast conversion has fixed codes: `waiting_for_funding` for a `pending` conversion whose order waits for the money of the merchant (the reason goes back to `null` when the merchant adds money), and the reasons of the merchant for a `rejected` conversion, for example `returned`."
           type:
             - string
             - "null"
@@ -49688,6 +50612,41 @@ components:
         backfill:
           $ref: "#/components/schemas/BackfillRequest"
           description: Sends the current state of the objects of one or more kinds to the new destination, once, as the first delivery (see `POST /v1/destinations/{id}/backfill`). The live changes go on after it, without a gap. Only a type that takes a backfill accepts it (see `backfill` of the destination type). The range is 366 days at most. The response has the progress in `backfill`.
+    CreateDirectBoost:
+      type: object
+      required:
+        - direct_program
+        - target
+        - extra
+      properties:
+        direct_program:
+          $ref: "#/components/schemas/DirectProgramId"
+          description: The ID of the direct program.
+        target:
+          $ref: "#/components/schemas/DirectBoostTarget"
+          description: The members that get the boost. Each membership must be a membership of the program, else the response is 404.
+        extra:
+          $ref: "#/components/schemas/DirectBoostExtra"
+          description: The extra commission. Use `percent_points` for a program with a `percent` commission, and `amount` for a program with a `fixed` commission or a lead commission.
+        starts_at:
+          type: string
+          format: date-time
+          description: The start, in UTC (ISO 8601). The default is now. A time in the past gives 422.
+        ends_at:
+          description: The end, in UTC (ISO 8601). It must be after `starts_at`. Send `null`, or leave it out, for a permanent boost.
+          type:
+            - string
+            - "null"
+          format: date-time
+        budget:
+          $ref: "#/components/schemas/DirectMoney"
+          description: The most money that the boost part of the orders can use, in EUR minor units. Leave it out for a boost with no budget.
+        note:
+          type: string
+          maxLength: 500
+          description: A note to the publishers. Use 500 characters at most.
+        metadata:
+          $ref: "#/components/schemas/Metadata"
     CreateDirectInviteLink:
       type: object
       properties:
@@ -50139,7 +51098,12 @@ components:
           enum:
             - read
             - write
-          description: "`read` or `write`."
+          description: "`read` or `write`. With `scopes`, the scopes decide what the app can do, and `access` is the highest level that the user chose: `read` does not go with a `full` or a `write` scope."
+        scopes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApiKeyScope"
+          description: "The scopes of the grant: the names of the API key scopes. Leave it out, or send an empty list, to use `access` (`read` is `read_only`, and `write` is `full`). The user cannot give a scope that the own role does not have: the app is limited by the role and the scopes both."
         kind:
           type: string
           enum:
@@ -52171,11 +53135,13 @@ components:
           format: int64
           description: The change of the reserved balance, in EUR minor units.
         order:
-          description: The ID of the order of the line. It is `null` for a line that has no order, for example a top-up.
-          type:
-            - string
-            - "null"
-          pattern: ^dpo_[0-9A-Za-z]{22}$
+          anyOf:
+            - type: string
+              pattern: ^dpo_[0-9A-Za-z]{22}$
+            - type: object
+              additionalProperties: {}
+            - type: "null"
+          description: The ID of the order of the line. It is `null` for a line that has no order, for example a top-up. Use `expand[]=order` to get the object.
         stripe_ref:
           description: The ID of the Stripe object of the line. It is `null` when the line has none.
           type:
@@ -52319,6 +53285,329 @@ components:
             - type: "null"
           description: The VAT case that the next invoice gets. It is `null` when `saved` is `false`.
       description: "The company details of the organization of the workspace: the company on the invoices. The review of a merchant program reads the same details. The VAT case of an invoice depends on the country and on the VAT ID."
+    DirectBoost:
+      type: object
+      required:
+        - id
+        - object
+        - created_at
+        - updated_at
+        - metadata
+        - direct_program
+        - target
+        - extra
+        - starts_at
+        - ends_at
+        - budget
+        - spent
+        - status
+        - end_reason
+        - note
+      properties:
+        id:
+          $ref: "#/components/schemas/DirectBoostId"
+          description: The ID of the object.
+        object:
+          type: string
+          enum:
+            - direct_boost
+          description: The type of the object.
+        created_at:
+          type: string
+          format: date-time
+          description: The creation time, in UTC (ISO 8601).
+        updated_at:
+          type: string
+          format: date-time
+          description: The time of the last change, in UTC (ISO 8601).
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+        direct_program:
+          $ref: "#/components/schemas/DirectProgramId"
+          description: The ID of the direct program.
+        target:
+          $ref: "#/components/schemas/DirectBoostTarget"
+        extra:
+          $ref: "#/components/schemas/DirectBoostExtra"
+        starts_at:
+          type: string
+          format: date-time
+          description: The start of the boost, in UTC (ISO 8601). A click at this time or later gets the boost.
+        ends_at:
+          description: "The end of the boost, in UTC (ISO 8601). A click at this time or later gets no boost. It is `null` for a permanent boost: a permanent commission for the members of the target."
+          type:
+            - string
+            - "null"
+          format: date-time
+        budget:
+          anyOf:
+            - $ref: "#/components/schemas/DirectMoney"
+            - type: "null"
+          description: The most money that the boost part of the orders can use, in EUR minor units. The boost part is the extra commission without the fee. When the budget is used, a new click gets no boost. It is `null` when the boost has no budget.
+        spent:
+          $ref: "#/components/schemas/DirectMoney"
+          description: The boost part of the pending and approved orders, in EUR minor units. A rejected order gives its part back.
+        status:
+          $ref: "#/components/schemas/DirectBoostStatus"
+        end_reason:
+          anyOf:
+            - $ref: "#/components/schemas/DirectBoostEndReason"
+            - type: "null"
+          description: Why the boost ended. It is `null` until the status is `ended`.
+        note:
+          description: A note to the publishers. The publishers of the target see it. It is `null` when the merchant wrote none.
+          type:
+            - string
+            - "null"
+      description: "A boost of a direct program: a higher commission for some members of the program, for a period. The boost is part of the terms at the click: an order gets the boost when its click was in the period of the boost. The click always goes to the merchant of the program, and the boost never changes which publisher gets the order. The publisher sees the boost on its program row. AffFast takes the boost part of each order from the balance, with the fee of 10%, as the base commission."
+    DirectBoostCreatedEvent:
+      type: object
+      required:
+        - id
+        - object
+        - type
+        - created_at
+        - api_version
+        - data
+      properties:
+        id:
+          $ref: "#/components/schemas/EventId"
+          description: The ID of the event. Use it to remove duplicates.
+        object:
+          type: string
+          enum:
+            - event
+        type:
+          type: string
+          enum:
+            - direct_boost.created
+          description: The event type.
+        created_at:
+          type: string
+          format: date-time
+          description: The creation time, in UTC.
+        api_version:
+          $ref: "#/components/schemas/ApiVersion"
+        data:
+          type: object
+          properties:
+            object:
+              $ref: "#/components/schemas/DirectBoost"
+              description: A snapshot of the boost.
+          required:
+            - object
+    DirectBoostEndReason:
+      type: string
+      enum:
+        - end_date
+        - budget_used
+        - ended_by_merchant
+        - membership_ended
+      description: "Why a boost ended. `end_date`: the time `ends_at` came. `budget_used`: the boost part of the orders used the budget. `ended_by_merchant`: the merchant ended the boost, and the 7-day notice is over. `membership_ended`: no target membership is approved any more."
+    DirectBoostEndedEvent:
+      type: object
+      required:
+        - id
+        - object
+        - type
+        - created_at
+        - api_version
+        - data
+      properties:
+        id:
+          $ref: "#/components/schemas/EventId"
+          description: The ID of the event. Use it to remove duplicates.
+        object:
+          type: string
+          enum:
+            - event
+        type:
+          type: string
+          enum:
+            - direct_boost.ended
+          description: The event type.
+        created_at:
+          type: string
+          format: date-time
+          description: The creation time, in UTC.
+        api_version:
+          $ref: "#/components/schemas/ApiVersion"
+        data:
+          type: object
+          properties:
+            object:
+              $ref: "#/components/schemas/DirectBoost"
+              description: A snapshot of the boost.
+          required:
+            - object
+    DirectBoostExtra:
+      type: object
+      oneOf:
+        - $ref: "#/components/schemas/DirectBoostExtraPercentPoints"
+        - $ref: "#/components/schemas/DirectBoostExtraAmount"
+      discriminator:
+        propertyName: kind
+        mapping:
+          percent_points: "#/components/schemas/DirectBoostExtraPercentPoints"
+          amount: "#/components/schemas/DirectBoostExtraAmount"
+      description: The extra commission of a boost. `kind` tells the shape. `percent_points` adds points to a `percent` commission. `amount` adds an amount to a `fixed` commission and to the commission of a lead. A boost never lowers a commission. When two boosts apply to one click, the higher boost applies. Boosts do not add up.
+    DirectBoostExtraAmount:
+      type: object
+      required:
+        - kind
+        - amount
+        - currency
+      properties:
+        kind:
+          type: string
+          enum:
+            - amount
+          description: The kind of the extra commission.
+        amount:
+          type: string
+          pattern: ^[0-9]{1,12}(\.[0-9]{1,4})?$
+          description: The amount that the boost adds to each `fixed` commission of the scheme and to the commission of a lead, as a decimal text with at most 4 decimals. The value is more than 0.
+        currency:
+          type: string
+          pattern: ^[A-Z]{3}$
+          description: The currency of the amount, as a 3-letter ISO 4217 code. It is the currency of the program. Another currency gives 422.
+      description: An extra commission as an amount.
+    DirectBoostExtraPercentPoints:
+      type: object
+      required:
+        - kind
+        - percent_points
+      properties:
+        kind:
+          type: string
+          enum:
+            - percent_points
+          description: The kind of the extra commission.
+        percent_points:
+          type: string
+          pattern: ^[0-9]{1,3}(\.[0-9]{1,4})?$
+          description: The percentage points that the boost adds to each `percent` commission of the scheme, as a decimal text with at most 4 decimals. For example, `2.5` makes a commission of 8% into 10.5%. The value is more than 0 and at most 100.
+      description: An extra commission in percentage points.
+    DirectBoostId:
+      type: string
+      pattern: ^dbo_[0-9A-Za-z]{22}$
+      description: The ID of a boost of a direct program. It starts with `dbo_`.
+    DirectBoostList:
+      type: object
+      required:
+        - object
+        - url
+        - has_more
+        - data
+      properties:
+        object:
+          type: string
+          enum:
+            - list
+        url:
+          type: string
+          description: The path of the list.
+        has_more:
+          type: boolean
+          description: "`true` when more objects follow this page."
+        total_count:
+          type: integer
+          format: int64
+          description: The number of objects that match the filters and `q`. It is only in the response when the request has `include[]=total_count`.
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/DirectBoost"
+    DirectBoostStatus:
+      type: string
+      enum:
+        - scheduled
+        - active
+        - ending
+        - ended
+      description: "The status of a boost. `scheduled`: the boost waits for `starts_at`. `active`: a click now gets the boost. `ending`: the merchant ended the boost, and a click gets the boost until `ends_at` (the 7-day notice). `ended`: a new click gets no boost. `end_reason` gives the reason."
+    DirectBoostTarget:
+      type: object
+      oneOf:
+        - $ref: "#/components/schemas/DirectBoostTargetMemberships"
+        - $ref: "#/components/schemas/DirectBoostTargetAllMembers"
+      discriminator:
+        propertyName: kind
+        mapping:
+          memberships: "#/components/schemas/DirectBoostTargetMemberships"
+          all_members: "#/components/schemas/DirectBoostTargetAllMembers"
+      description: "The members that get a boost. `kind` tells the shape. `memberships`: the memberships in the list. `all_members`: each approved membership of the program, also a membership that starts later. A boost applies only to a membership with the status `approved`."
+    DirectBoostTargetAllMembers:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - all_members
+          description: The kind of the target.
+      description: "The target of a boost: all members of the program. A publisher that joins later also gets the boost."
+    DirectBoostTargetMemberships:
+      type: object
+      required:
+        - kind
+        - memberships
+      properties:
+        kind:
+          type: string
+          enum:
+            - memberships
+          description: The kind of the target.
+        memberships:
+          type: array
+          items:
+            $ref: "#/components/schemas/DirectMembershipId"
+          minItems: 1
+          maxItems: 100
+          description: The IDs of the memberships. Each one is a membership of the program of the boost. Use 1 to 100 IDs.
+      description: "The target of a boost: a list of memberships of the program."
+    DirectBoostUpdatedEvent:
+      type: object
+      required:
+        - id
+        - object
+        - type
+        - created_at
+        - api_version
+        - data
+      properties:
+        id:
+          $ref: "#/components/schemas/EventId"
+          description: The ID of the event. Use it to remove duplicates.
+        object:
+          type: string
+          enum:
+            - event
+        type:
+          type: string
+          enum:
+            - direct_boost.updated
+          description: The event type.
+        created_at:
+          type: string
+          format: date-time
+          description: The creation time, in UTC.
+        api_version:
+          $ref: "#/components/schemas/ApiVersion"
+        data:
+          type: object
+          properties:
+            object:
+              $ref: "#/components/schemas/DirectBoost"
+              description: A snapshot of the boost.
+            previous_attributes:
+              type: object
+              additionalProperties: {}
+              description: The old values of the fields that changed.
+          required:
+            - object
+            - previous_attributes
     DirectCommission:
       type: object
       required:
@@ -53163,6 +54452,23 @@ components:
           required:
             - object
             - previous_attributes
+    DirectMoney:
+      type: object
+      required:
+        - amount
+        - currency
+      properties:
+        amount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: The amount, in EUR minor units (cents).
+        currency:
+          type: string
+          enum:
+            - EUR
+          description: The currency. It is always `EUR`, the currency of the balance.
+      description: An amount in EUR minor units (cents), as the balance. The amount is a whole number.
     DirectOrder:
       type: object
       required:
@@ -53183,6 +54489,8 @@ components:
         - refunds
         - commission
         - fee
+        - boost
+        - boost_commission
         - funded
         - occurred_at
         - cancelled_at
@@ -53255,6 +54563,16 @@ components:
           type: integer
           format: int64
           description: "The fee of AffFast: 10% of the commission, in EUR minor units (cents)."
+        boost:
+          description: The boost that the click of the order got, or `null` when it got no boost. See `GET /v1/direct_boosts/{id}`.
+          type:
+            - string
+            - "null"
+          pattern: ^dbo_[0-9A-Za-z]{22}$
+        boost_commission:
+          type: integer
+          format: int64
+          description: The boost part of `commission`, in EUR minor units (cents). It is `0` when the order has no boost. `commission` is the full commission, so the fee applies to the boost part too.
         funded:
           type: boolean
           description: "`true` when the balance holds the commission and the fee of the order. An unfunded order waits for a top-up, also after the approval of the merchant."
@@ -53715,6 +55033,10 @@ components:
         dropped_plan_limit:
           type: integer
       description: The number of order events of the last 30 days for each outcome. The names are the values of `DirectEventOutcome`.
+    DirectPlacementId:
+      type: string
+      pattern: ^dpl_[0-9A-Za-z]{22}$
+      description: The ID of a paid placement of a publisher in a direct program. It starts with `dpl_`.
     DirectPostbackToken:
       type: object
       required:
@@ -54460,6 +55782,10 @@ components:
         signing_secret:
           type: string
           description: The signing secret, for example `whsec_...`. The merchant signs each order event with it (Standard Webhooks). It is only in the response of the create and the rotate operations. AffFast never shows it again.
+    DirectRateRequestId:
+      type: string
+      pattern: ^drq_[0-9A-Za-z]{22}$
+      description: The ID of a rate request of a publisher in a direct program. It starts with `drq_`.
     DirectRefundRequest:
       type: object
       required:
@@ -55111,6 +56437,9 @@ components:
         - direct_order.created
         - direct_order.updated
         - direct_order.digest
+        - direct_boost.created
+        - direct_boost.updated
+        - direct_boost.ended
         - webhook_endpoint.disabled
         - notification_channel.failed
         - usage.limit_near
@@ -58339,7 +59668,7 @@ components:
           type: array
           items:
             type: string
-          description: The scopes of the caller, for example `full`, or `read_only`.
+          description: The scopes of the caller, for example `full`, or `read_only`. For an OAuth app, these are the scopes of its grant.
       description: "The caller of the request: the workspace, the organization, how the caller signed in, the user and the scopes. An app calls it to test a connection and to show the name of the workspace."
     MeAuth:
       type: object
@@ -59960,6 +61289,7 @@ components:
         - user
         - kind
         - access
+        - scopes
         - requests_30d
         - last_used_at
         - revoked_at
@@ -59992,6 +61322,11 @@ components:
             - read
             - write
           description: "`read`: the app can only read. `write`: the app can read and write, with the scopes of the role of the user in the workspace."
+        scopes:
+          type: array
+          items:
+            $ref: "#/components/schemas/ApiKeyScope"
+          description: "The scopes of the grant. The names are the API key scopes, for example `conversions:read` or `links:write`. A `write` scope includes its `read` scope. The app can do an action only when the role of the user and these scopes both allow it. An empty list means that the grant uses `access`: `read` is `read_only`, and `write` is `full`."
         requests_30d:
           type: integer
           description: The number of API requests that the app made with this grant in the last 30 days. The request logs keep the requests of the plan time only, so the number can be lower on a small plan.
@@ -61335,6 +62670,11 @@ components:
           type:
             - integer
             - "null"
+        boosts:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProgramBoost"
+          description: The active and the scheduled boosts of your membership, the soonest start first. `commission` already has the boost that applies now. It is only on a program of the network `afffast`. The snapshot of a program in an event does not have this field.
         deeplink_support:
           type: boolean
           description: "`true` when the program has a deeplink template."
@@ -61366,6 +62706,36 @@ components:
           items:
             $ref: "#/components/schemas/AuditLogEntry"
           description: The audit log entries of this program, oldest first. It has 100 entries at most (the newest ones). Use `GET /v1/programs/{id}/history` for all of them. It is only in the response when the request has `expand[]=history`, and it needs the scope `audit_log:read`.
+    ProgramBoost:
+      type: object
+      required:
+        - extra
+        - starts_at
+        - ends_at
+        - budget_limited
+        - note
+      properties:
+        extra:
+          $ref: "#/components/schemas/DirectBoostExtra"
+        starts_at:
+          type: string
+          format: date-time
+          description: The start of the boost, in UTC (ISO 8601).
+        ends_at:
+          description: The end of the boost, in UTC (ISO 8601). It is `null` for a permanent boost.
+          type:
+            - string
+            - "null"
+          format: date-time
+        budget_limited:
+          type: boolean
+          description: "`true` when the boost has a budget. Then the boost can end before `ends_at`, when the budget is used."
+        note:
+          description: The note of the merchant. It is `null` when the merchant wrote none.
+          type:
+            - string
+            - "null"
+      description: "A boost of the AffFast network, as the publisher sees it on its program row. It has no ID: the merchant owns the boost."
     ProgramEvent:
       type: object
       required:
@@ -63062,6 +64432,7 @@ components:
         - conversions
         - order_amount
         - commission
+        - counted
         - by_status
       properties:
         keys:
@@ -63109,6 +64480,9 @@ components:
         network_clicks:
           type: integer
           description: The number of clicks that the networks counted (not our own clicks). It is there only when the request has `include_network_clicks=true`. The networks send click counts for each day or each hour, and the sync stores them. The count of a group is the sum of the buckets that start in the range of `date[gte]` and `date[lte]`. A group can have network clicks and no conversions. See the description of the operation.
+        counted:
+          $ref: "#/components/schemas/StatsAmounts"
+          description: "The conversions that count as revenue: the statuses `pending`, `approved`, `paid` and `unknown`. Rejected conversions are not in it. The API adds the precise sums of these 4 statuses and rounds one time, so `counted` is the same as `conversions`, `order_amount` and `commission` of a request with `status=pending,approved,paid,unknown`. Do not add the amounts of `by_status`: each of them is rounded, so the sum can differ in the 4th decimal."
         by_status:
           $ref: "#/components/schemas/StatsByStatus"
     StatsTotals:
@@ -63117,6 +64491,7 @@ components:
         - conversions
         - order_amount
         - commission
+        - counted
         - by_status
       properties:
         conversions:
@@ -63150,6 +64525,9 @@ components:
         network_clicks:
           type: integer
           description: The number of clicks that the networks counted (not our own clicks). It is there only when the request has `include_network_clicks=true`. The networks send click counts for each day or each hour, and the sync stores them. The count of a group is the sum of the buckets that start in the range of `date[gte]` and `date[lte]`. A group can have network clicks and no conversions. See the description of the operation.
+        counted:
+          $ref: "#/components/schemas/StatsAmounts"
+          description: "The conversions that count as revenue: the statuses `pending`, `approved`, `paid` and `unknown`. Rejected conversions are not in it. The API adds the precise sums of these 4 statuses and rounds one time, so `counted` is the same as `conversions`, `order_amount` and `commission` of a request with `status=pending,approved,paid,unknown`. Do not add the amounts of `by_status`: each of them is rounded, so the sum can differ in the 4th decimal."
         by_status:
           $ref: "#/components/schemas/StatsByStatus"
     SyncConnection:
@@ -64199,6 +65577,29 @@ components:
           maxLength: 40
           description: The company number. A company outside the EU must have one.
       description: The new company details of the organization.
+    UpdateDirectBoost:
+      type: object
+      properties:
+        ends_at:
+          description: "A new end. It must be later than the old end: an earlier end gives 422. To end the boost earlier, use `POST /v1/direct_boosts/{id}/end`. Send `null` to make the boost permanent."
+          type:
+            - string
+            - "null"
+          format: date-time
+        budget:
+          anyOf:
+            - $ref: "#/components/schemas/DirectMoney"
+            - type: "null"
+          description: "A new budget. It must be higher than the old budget: a lower budget gives 422. Send `null` to remove the budget."
+        note:
+          maxLength: 500
+          description: A new note to the publishers. Use 500 characters at most. Send `null` to remove it.
+          type:
+            - string
+            - "null"
+        metadata:
+          $ref: "#/components/schemas/Metadata"
+          description: New metadata. It replaces all old metadata.
     UpdateDirectMembership:
       type: object
       properties:
@@ -65695,6 +67096,9 @@ components:
         - direct_order.created
         - direct_order.updated
         - direct_order.digest
+        - direct_boost.created
+        - direct_boost.updated
+        - direct_boost.ended
         - webhook_endpoint.disabled
         - notification_channel.failed
         - usage.limit_near
@@ -66450,6 +67854,51 @@ webhooks:
           application/json:
             schema:
               $ref: "#/components/schemas/DirectBalanceLowEvent"
+      responses:
+        "200":
+          description: Return a 2xx status to acknowledge the event.
+  direct_boost.created:
+    post:
+      description: "The merchant made a boost of a direct program of your workspace, or accepted a rate request. `data.object` is the boost. Return a 2xx status to acknowledge the event. The same event can arrive more than once, and the order is not fixed: remove duplicates with the `id` of the event."
+      operationId: webhookDirectBoostCreated
+      summary: A boost of a direct program was made
+      tags:
+        - Webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectBoostCreatedEvent"
+      responses:
+        "200":
+          description: Return a 2xx status to acknowledge the event.
+  direct_boost.ended:
+    post:
+      description: "A boost of a direct program of your workspace ended. A new click gets no boost. `data.object` is the boost with the status `ended`, and `end_reason` tells why: the end date came, the budget is used, the 7-day notice of an early end is over, or no target membership is approved. Return a 2xx status to acknowledge the event. The same event can arrive more than once, and the order is not fixed: remove duplicates with the `id` of the event."
+      operationId: webhookDirectBoostEnded
+      summary: A boost of a direct program ended
+      tags:
+        - Webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectBoostEndedEvent"
+      responses:
+        "200":
+          description: Return a 2xx status to acknowledge the event.
+  direct_boost.updated:
+    post:
+      description: "A boost of a direct program of your workspace changed: a later end, a higher budget, a new note or new metadata, the start of the boost, or the start of the 7-day notice of an early end. `data.object` is the boost after the change. `data.previous_attributes` has the old values of the fields that changed. Return a 2xx status to acknowledge the event. The same event can arrive more than once, and the order is not fixed: remove duplicates with the `id` of the event."
+      operationId: webhookDirectBoostUpdated
+      summary: A boost of a direct program changed
+      tags:
+        - Webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DirectBoostUpdatedEvent"
       responses:
         "200":
           description: Return a 2xx status to acknowledge the event.
